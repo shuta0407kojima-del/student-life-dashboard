@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="勉強・トレーニング・毎日の習慣をまとめて管理する個人用ダッシュボード">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>STUDY / TRAIN</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1115;--card:#181b20;--card2:#20252d;--line:#2b313b;--text:#f2f5f8;--muted:#929ba8;--blue:#55a9ff;--green:#45d6a1;--danger:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;padding:env(safe-area-inset-top) 14px calc(104px + env(safe-area-inset-bottom));}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:13px}
+header{padding:15px 4px 4px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.brand{font-size:11px;letter-spacing:2.5px;color:var(--blue);font-weight:800}.clock{font-size:34px;font-weight:750;letter-spacing:-1px;font-variant-numeric:tabular-nums}.date{font-size:12px;color:var(--muted);margin-top:1px}.today-note{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:transparent;border-bottom:1px solid var(--line);padding:8px 0 10px}.today-note input{background:transparent;border:0;color:var(--text);outline:0;min-width:0;flex:1;font-size:13px}.today-note span{font-size:11px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px #0002}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.card h2{font-size:14px;margin:0;letter-spacing:.3px}.sub{font-size:11px;color:var(--muted)}
+.tabs{display:flex;background:#101318;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 5px;border-radius:9px;font-size:12px}.tabs button.active{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1px #394452}
+.presets{display:flex;gap:7px;margin:12px 0;justify-content:center}.preset{background:var(--card2);border:1px solid var(--line);color:var(--muted);padding:7px 14px;border-radius:9px;font-size:12px}.preset.active{color:var(--blue);border-color:var(--blue)}
+.timer-area{display:flex;justify-content:center;padding:8px 0 12px}.ring{width:206px;height:206px;position:relative;display:grid;place-items:center}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:8}.track{stroke:#2a3039}.progress{stroke:var(--blue);stroke-linecap:round;transition:stroke-dashoffset .3s}.timer-readout{text-align:center;z-index:1}.time{font-size:43px;font-weight:750;letter-spacing:-2px;font-variant-numeric:tabular-nums}.mode-label{font-size:11px;color:var(--muted);letter-spacing:1px}
+.actions{display:flex;gap:9px;justify-content:center}.primary,.secondary{border:0;border-radius:12px;padding:13px 22px;font-weight:700;font-size:13px}.primary{background:var(--blue);color:#07111d;min-width:145px}.secondary{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.list{display:flex;flex-direction:column;gap:8px}.task,.exercise{display:flex;align-items:center;gap:10px;background:#14171c;border:1px solid #242a33;border-radius:12px;padding:10px}.task input[type=checkbox],.exercise input{accent-color:var(--green);width:18px;height:18px;flex-shrink:0}.task-main{flex:1;min-width:0}.task-name{font-size:13px;overflow-wrap:anywhere}.done .task-name{text-decoration:line-through;color:var(--muted)}.task-time{font-size:10px;color:var(--muted);white-space:nowrap}.delete{background:none;border:0;color:#77818e;font-size:18px;padding:2px 5px}
+.add-row{display:flex;gap:7px;margin-top:10px}.add-row input,.add-row select,.field{min-width:0;background:#11151a;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);font-size:12px;outline:none}.add-row input{flex:1}.add-row button{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--blue);padding:0 14px;font-size:18px}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tag{background:#11151a;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 12px;font-size:11px}.tag.active{color:var(--green);border-color:var(--green)}.exercise{display:grid;grid-template-columns:18px 1fr auto;gap:9px}.exercise .details{font-size:12px}.exercise small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.exercise .delete{grid-column:3;grid-row:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#14171c;border:1px solid #242a33;border-radius:13px;padding:12px}.stat strong{display:block;font-size:25px;margin-top:3px}.stat span{font-size:10px;color:var(--muted)}.streak strong{color:var(--green)}
+.chart{height:92px;display:flex;align-items:end;gap:8px;padding:10px 2px 0}.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}.bar{width:100%;max-width:28px;min-height:3px;background:linear-gradient(180deg,var(--blue),#24649d);border-radius:6px 6px 2px 2px}.bar-label{font-size:9px;color:var(--muted)}.legend{display:flex;gap:13px;margin-top:9px;font-size:10px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:5px}.dot.green{background:var(--green)}
+.bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#111419f2;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}.bottom-inner{max-width:560px;margin:auto;display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:center}.music{background:var(--card2);border:1px solid var(--line);color:var(--blue);border-radius:11px;padding:11px 12px;font-size:11px;text-decoration:none;white-space:nowrap}.memo{display:flex;gap:6px}.memo input{min-width:0;flex:1;background:#0d1014;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font-size:12px}.memo button{border:0;border-radius:10px;background:var(--green);color:#07150f;padding:0 12px;font-weight:700}
+.empty{font-size:12px;color:var(--muted);text-align:center;padding:14px 0}.hint{font-size:10px;color:var(--muted);line-height:1.6;margin-top:9px}
+button{cursor:pointer;touch-action:manipulation}input,button{font-family:inherit}
+@media(min-width:520px){body{padding-top:22px}.card{padding:19px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="brand">STUDY / TRAIN</div><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
+ <div class="sub" style="text-align:right">PERSONAL<br>DASHBOARD</div>
+ <div class="today-note"><span>TODAY'S FOCUS</span><input id="focus" maxlength="80" placeholder="今日の目標をひとこと…"></div>
+</header>
+
+<section class="card">
+ <div class="card-head"><h2>FOCUS TIMER</h2><span class="sub" id="timerStatus">READY</span></div>
+ <div class="tabs"><button class="active" data-mode="study">勉強モード</button><button data-mode="rest">筋トレ休憩</button></div>
+ <div class="presets" id="presets"></div>
+ <div class="timer-area"><div class="ring">
+  <svg viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="98"/><circle class="progress" id="progress" cx="110" cy="110" r="98" stroke-dasharray="615.75" stroke-dashoffset="0"/></svg>
+  <div class="timer-readout"><div class="time" id="timer">25:00</div><div class="mode-label" id="modeLabel">STUDY SESSION</div></div>
+ </div></div>
+ <div class="actions"><button class="primary" id="start">開始</button><button class="secondary" id="reset">リセット</button></div>
+ <div class="hint">勉強時間はタイマー完了時に記録されるで。途中で止めた場合は記録されへん仕様。</div>
+</section>
+
+<section class="card">
+ <div class="card-head"><h2>今日のミッション</h2><span class="sub" id="taskCount">0 / 0 DONE</span></div>
+ <div class="list" id="tasks"></div>
+ <div class="add-row"><input id="taskInput" placeholder="やることを追加…" maxlength="90"><input id="taskMinutes" type="number" min="1" max="600" placeholder="分" style="width:65px;flex:0 0 65px"><button id="addTask" aria-label="タスク追加">＋</button></div>
+</section>
+
+<section class="card">
+ <div class="card-head"><h2>今日のトレーニング</h2><span class="sub">無理のない範囲で</span></div>
+ <div class="tags" id="bodyTags"></div>
+ <div class="list" id="exercises"></div>
+ <div class="add-row"><input id="exerciseName" placeholder="種目名"><input id="exerciseLoad" placeholder="負荷" style="width:75px;flex:0 0 75px"><input id="exerciseReps" placeholder="回数×セット" style="width:105px;flex:0 0 105px"><button id="addExercise" aria-label="種目追加">＋</button></div>
+ <div class="hint">成長期は重さを競わず、正しいフォームと十分な休息を優先。痛みが出たら中止してな。</div>
+</section>
+
+<section class="card">
+ <div class="card-head"><h2>継続 & 成長記録</h2><span class="sub">THIS WEEK</span></div>
+ <div class="stats"><div class="stat streak"><span>連続達成日数</span><strong id="streak">0 日</strong></div><div class="stat"><span>今週の勉強時間</span><strong id="weeklyTime">0 分</strong></div></div>
+ <div class="card-head" style="margin:17px 0 0"><h2 style="font-size:12px">勉強時間 / 日</h2><span class="sub">分</span></div>
+ <div class="chart" id="chart"></div><div class="legend"><span><i class="dot"></i>勉強時間</span><span><i class="dot green"></i>筋トレ実施日（下の記録）</span></div>
+ <div class="hint" id="workoutDays">今週の筋トレ実施日：0日</div>
+ <button class="secondary" id="markWorkout" style="width:100%;margin-top:10px">今日の筋トレを実施済みにする</button>
+</section>
+</main>
+
+<div class="bottom"><div class="bottom-inner">
+ <a class="music" id="musicLink" href="https://www.youtube.com/" target="_blank" rel="noopener">▶ BGMを開く</a>
+ <div class="memo"><input id="memoInput" placeholder="クイックメモ…"><button id="saveMemo">保存</button></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const load=()=>{try{return JSON.parse(localStorage.getItem('studentLife')||'{}')}catch{return {}}};
+let data=load();
+const save=()=>localStorage.setItem('studentLife',JSON.stringify(data));
+const ensure=()=>{data.tasks??={};data.exercises??={};data.logs??={};data.workouts??={};data.focus??={};data.memos??={};data.activeBody??='胸';};
+ensure();
+let mode='study',duration=1500,remaining=1500,running=false,interval=null;
+const presets={study:[['25分',1500],['50分',3000]],rest:[['60秒',60],['90秒',90]]};
+function dayTasks(){return data.tasks[today()]??(data.tasks[today()]=[])}
+function dayExercises(){return data.exercises[today()]??(data.exercises[today()]=[])}
+function updateClock(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});$('#date').textContent=d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});}
+setInterval(updateClock,1000);updateClock();
+$('#focus').value=data.focus[today()]||'';
+$('#focus').addEventListener('change',e=>{data.focus[today()]=e.target.value;save()});
+function setMode(m){pause();mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('#modeLabel').textContent=m==='study'?'STUDY SESSION':'REST INTERVAL';$('#timerStatus').textContent='READY';renderPresets();setDuration(presets[mode][0][1]);}
+function renderPresets(){$('#presets').innerHTML=presets[mode].map(([label,secs],i)=>`<button class="preset ${i===0?'active':''}" data-secs="${secs}">${label}</button>`).join('');document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{pause();document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));b.classList.add('active');setDuration(+b.dataset.secs)});}
+function setDuration(s){duration=s;remaining=s;renderTimer();}
+function renderTimer(){let m=Math.floor(remaining/60),s=remaining%60;$('#timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');let c=2*Math.PI*98;$('#progress').style.strokeDashoffset=c*(1-remaining/duration);$('#progress').style.stroke=mode==='study'?'var(--blue)':'var(--green)';}
+function pause(){running=false;if(interval)clearInterval(interval);interval=null;$('#start').textContent='再開';}
+function finish(){pause();remaining=0;renderTimer();$('#timerStatus').textContent='COMPLETE';$('#start').textContent='完了';if(mode==='study'){let k=today();data.logs[k]=(data.logs[k]||0)+duration/60;save();renderStats();}if(navigator.vibrate)navigator.vibrate([150,80,150]);}
+$('#start').onclick=()=>{if(running){pause();$('#timerStatus').textContent='PAUSED';return;}if(remaining===0){setDuration(duration);}running=true;$('#start').textContent='一時停止';$('#timerStatus').textContent='RUNNING';interval=setInterval(()=>{remaining--;renderTimer();if(remaining<=0)finish()},1000)};
+$('#reset').onclick=()=>{pause();setDuration(duration);$('#timerStatus').textContent='READY';$('#start').textContent='開始'};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+renderPresets();renderTimer();
+function renderTasks(){let arr=dayTasks();$('#tasks').innerHTML=arr.length?arr.map((t,i)=>`<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${i}" ${t.done?'checked':''}><div class="task-main"><div class="task-name">${esc(t.name)}</div></div><span class="task-time">${t.minutes?`約${t.minutes}分`:''}</span><button class="delete" data-del-task="${i}" aria-label="削除">×</button></div>`).join(''):'<div class="empty">今日のミッションはまだ空やで。</div>';
+$('#taskCount').textContent=`${arr.filter(x=>x.done).length} / ${arr.length} DONE`;
+document.querySelectorAll('[data-task]').forEach(x=>x.onchange=()=>{arr[+x.dataset.task].done=x.checked;save();renderTasks();renderStats()});
+document.querySelectorAll('[data-del-task]').forEach(x=>x.onclick=()=>{arr.splice(+x.dataset.delTask,1);save();renderTasks()});}
+$('#addTask').onclick=()=>{let name=$('#taskInput').value.trim();if(!name)return;dayTasks().push({name,minutes:Math.max(0,Math.min(600,+$('#taskMinutes').value||0)),done:false});$('#taskInput').value='';$('#taskMinutes').value='';save();renderTasks();renderStats()};
+$('#taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addTask').click()});
+const bodyParts=['胸','背中','脚','腹筋','肩','腕'];
+function renderBodies(){$('#bodyTags').innerHTML=bodyParts.map(p=>`<button class="tag ${data.activeBody===p?'active':''}" data-body="${p}">${p}</button>`).join('');document.querySelectorAll('[data-body]').forEach(b=>b.onclick=()=>{data.activeBody=b.dataset.body;save();renderBodies()})}
+function renderExercises(){let arr=dayExercises().filter(x=>x.body===data.activeBody);$('#exercises').innerHTML=arr.length?arr.map((e,i)=>{let original=dayExercises().indexOf(e);return `<div class="exercise"><input type="checkbox" data-ex="${original}" ${e.done?'checked':''}><div class="details">${esc(e.name)}<small>${esc(e.load||'自重')} ・ ${esc(e.reps||'回数未設定')}</small></div><button class="delete" data-del-ex="${original}">×</button></div>`}).join(''):'<div class="empty">この部位のメニューはまだないで。</div>';
+document.querySelectorAll('[data-ex]').forEach(x=>x.onchange=()=>{dayExercises()[+x.dataset.ex].done=x.checked;save();renderStats()});
+document.querySelectorAll('[data-del-ex]').forEach(x=>x.onclick=()=>{dayExercises().splice(+x.dataset.delEx,1);save();renderExercises();renderStats()});}
+$('#addExercise').onclick=()=>{let name=$('#exerciseName').value.trim();if(!name)return;dayExercises().push({body:data.activeBody,name,load:$('#exerciseLoad').value.trim(),reps:$('#exerciseReps').value.trim(),done:false});$('#exerciseName').value=$('#exerciseLoad').value=$('#exerciseReps').value='';save();renderExercises();renderStats()};
+$('#markWorkout').onclick=()=>{data.workouts[today()]=true;save();renderStats();$('#markWorkout').textContent='今日の実施を記録済み ✓'};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateOffset(n){let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')}
+function renderStats(){let keys=Array.from({length:7},(_,i)=>dateOffset(i-6));let total=keys.reduce((a,k)=>a+(data.logs[k]||0),0);$('#weeklyTime').textContent=Math.round(total)+' 分';let max=Math.max(30,...keys.map(k=>data.logs[k]||0));$('#chart').innerHTML=keys.map(k=>`<div class="bar-wrap"><div class="bar" style="height:${Math.max(3,(data.logs[k]||0)/max*70)}px"></div><div class="bar-label">${new Date(k+'T00:00:00').toLocaleDateString('ja-JP',{weekday:'short'})}</div></div>`).join('');
+let wd=keys.filter(k=>data.workouts[k]).length;$('#workoutDays').textContent=`今週の筋トレ実施日：${wd}日`;
+let streak=0;let d=new Date();let key=d.toLocaleDateString('sv-SE');if(!data.logs[key]&&!data.workouts[key]&&!Object.values(data.tasks[key]||[]).some(t=>t.done))d.setDate(d.getDate()-1);
+for(let i=0;i<365;i++){let k=d.toLocaleDateString('sv-SE');let achieved=(data.logs[k]||0)>0||data.workouts[k]||Object.values(data.tasks[k]||[]).some(t=>t.done);if(!achieved)break;streak++;d.setDate(d.getDate()-1)}$('#streak').textContent=streak+' 日';
+}
+$('#saveMemo').onclick=()=>{let v=$('#memoInput').value.trim();if(!v)return;data.memos[today()]??=[];data.memos[today()].push(v);save();$('#memoInput').value='';alert('メモを保存したで！')};
+$('#musicLink').href=localStorage.getItem('musicUrl')||'https://www.youtube.com/';
+$('#musicLink').addEventListener('contextmenu',e=>{e.preventDefault();let u=prompt('BGMリンクを入力', $('#musicLink').href);if(u){try{let x=new URL(u);if(x.protocol==='https:'){localStorage.setItem('musicUrl',x.href);$('#musicLink').href=x.href}}catch{alert('https:// から始まるURLを入力してな')}}});
+renderTasks();renderBodies();renderExercises();renderStats();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
